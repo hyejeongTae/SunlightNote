@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunlightnote.domain.dailymeal.food.DailyMealFoodDao">
+
+    <!-- Result Map -->
+    <resultMap id="DailyMealFoodResultMap"
+        type="com.sunlightnote.domain.dailymeal.food.DailyMealFoodModel">
+        <id property="id" column="id" />
+        <result property="dailyMealId" column="dailymeal_id" />
+        <result property="mealId" column="meal_id" />
+        <result property="customMeal" column="custom_meal" />
+        <!-- quantity 제거 -->
+        <result property="carbs" column="carbs" />
+        <result property="pro" column="pro" />
+        <result property="fat" column="fat" />
+        <result property="createdAt" column="created_at" />
+        <result property="updatedAt" column="updated_at" />
+
+        <!-- Meal JOIN -->
+        <association property="meal" javaType="com.sunlightnote.domain.meal.MealDto">
+            <id property="id" column="m_id" />
+            <result property="name" column="m_name" />
+            <result property="carbs" column="m_carbs" />
+            <result property="pro" column="m_pro" />
+            <result property="fat" column="m_fat" />
+        </association>
+    </resultMap>
+
+    <!-- 개별 음식 1개 + 연결된 meal정보 조회 -->
+    <select id="selectById" resultMap="DailyMealFoodResultMap"> SELECT dmf.*, m.id as m_id, m.name
+        as m_name, m.carbs as m_carbs, m.pro as m_pro, m.fat as m_fat FROM dailymeal_food dmf LEFT
+        JOIN meal m ON dmf.meal_id = m.id WHERE dmf.id = #{id} </select>
+
+    <!-- 특정 한 끼에 속한 모든 음식 목록 조회 -->
+    <select id="selectByDailyMealId" resultMap="DailyMealFoodResultMap"> SELECT dmf.*, m.id as m_id,
+        m.name as m_name, m.carbs as m_carbs, m.pro as m_pro, m.fat as m_fat FROM dailymeal_food dmf
+        LEFT JOIN meal m ON dmf.meal_id = m.id WHERE dmf.dailymeal_id = #{dailyMealId} ORDER BY
+        dmf.id ASC </select>
+
+    <!-- 생성 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id"> INSERT INTO dailymeal_food (
+        dailymeal_id, meal_id, custom_meal, carbs, pro, fat ) VALUES ( #{dailyMealId}, #{mealId},
+        #{customMeal}, #{carbs}, #{pro}, #{fat} ) </insert>
+
+    <!-- 수정 -->
+    <update id="update"> UPDATE dailymeal_food SET meal_id = #{mealId}, custom_meal = #{customMeal},
+        carbs = #{carbs}, pro = #{pro}, fat = #{fat} WHERE id = #{id} </update>
+
+    <!-- 음식 한 건 삭제 -->
+    <delete id="delete"> DELETE FROM dailymeal_food WHERE id = #{id} </delete>
+
+    <!-- 특정 식사(한 끼)에 속한 모든 음식 삭제 -->
+    <delete id="deleteByDailyMealId"> DELETE FROM dailymeal_food WHERE dailymeal_id = #{dailyMealId} </delete>
+
+</mapper>

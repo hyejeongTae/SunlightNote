@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunlightnote.domain.recommend.RecommendDao">
+
+        <!-- selectByUserIdAndDate -->
+        <select id="selectByUserIdAndDate"
+                resultType="com.sunlightnote.domain.recommend.RecommendModel"> SELECT * FROM
+                daily_recommend WHERE user_id = #{userId} AND date = #{date} LIMIT 1</select>
+
+        <!-- selectAllByUserIdAndDate -->
+        <select id="selectAllByUserIdAndDate"
+                resultType="com.sunlightnote.domain.recommend.RecommendModel"> SELECT * FROM
+                daily_recommend WHERE user_id = #{userId} AND date = #{date} </select>
+
+        <!-- selectAllByDailyLogId -->
+        <select id="selectAllByDailyLogId"
+                resultType="com.sunlightnote.domain.recommend.RecommendModel"> SELECT * FROM
+                daily_recommend WHERE daily_log_id = #{dailyLogId} ORDER BY character_type </select>
+
+        <!-- deleteByDailyLogId -->
+        <delete id="deleteByDailyLogId"> DELETE FROM daily_recommend WHERE daily_log_id =
+                #{dailyLogId} </delete>
+
+        <!-- insert -->
+        <insert id="insert" useGeneratedKeys="true" keyProperty="id"> INSERT INTO daily_recommend (
+                user_id, daily_log_id, date, character_type, category, payload_json ) VALUES (
+                #{userId}, #{dailyLogId}, #{date}, #{characterType}, #{category}, #{payloadJson} ) </insert>
+
+        <!-- update -->
+        <update id="update"> UPDATE daily_recommend SET character_type = #{characterType}, category
+                = #{category}, payload_json = #{payloadJson} WHERE id = #{id} </update>
+
+        <!-- selectRecentByUserIdAndType -->
+        <select id="selectRecentByUserIdAndType"
+                resultType="com.sunlightnote.domain.recommend.RecommendModel"> SELECT * FROM
+                daily_recommend WHERE user_id = #{userId} AND character_type = #{characterType} AND
+                date BETWEEN #{startDate} AND #{endDate} ORDER BY date ASC </select>
+
+</mapper>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunlightnote.domain.user.UserDao">
+
+    <!-- 회원가입 -->
+    <insert id="insertUser" parameterType="userDto">
+        INSERT INTO user (email, password, nickname, gender, birthdate)
+        VALUES (#{email}, #{password}, #{nickname},#{gender},#{birthdate});
+    </insert>
+
+    <!-- 이메일 중복 확인 -->
+    <select id="emailDoubleCheck" parameterType="String" resultType="int">
+        select count(*) from user where email = #{email}
+    </select>
+
+    <!--  내 정보 조회  -->
+    <select id="selectUserById" parameterType="Long" resultType="userModel">
+        SELECT *
+        FROM user
+        WHERE id = #{id}
+    </select>
+
+    <!--  로그인  -->
+    <select id="findByEmail" parameterType="String" resultType="userModel">
+        SELECT id, email, password, nickname, gender, birthdate, status
+        FROM user
+        WHERE email = #{email}
+    </select>
+
+    <!--  회원 정보 수정  -->
+    <update id="updateUser" parameterType="userDto">
+        UPDATE user
+        SET nickname = #{nickname},
+        gender = #{gender},
+        birthdate = #{birthdate}
+        WHERE id = #{id}
+    </update>
+
+    <!--  비밀번호 변경  -->
+    <update id="updatePassword" parameterType="Map">
+        UPDATE user
+        SET password = #{newPassword}
+        WHERE id = #{id} AND password = #{oldPassword}
+    </update>
+
+    <!--  회원 비활성화 -->
+    <update id="deactivateProfile" parameterType="UserModel">
+        UPDATE user
+        SET status = FALSE
+        WHERE id = #{id}
+        AND password = #{password}
+    </update>
+
+    <!--  회원 활성화   -->
+    <update id="activateProfile" parameterType="UserModel">
+        UPDATE user
+        SET status = TRUE
+        WHERE id = #{id}
+        AND password = #{password}
+    </update>
+
+    <!-- kakao -->
+    <select id="selectByKakaoId" parameterType="long" resultType="UserModel">
+        SELECT *
+        FROM `user`
+        WHERE kakao_id = #{kakaoId}
+    </select>
+
+    <insert id="insertKakaoUser" parameterType="UserModel" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `user` (kakao_id, password, nickname)
+        VALUES (#{kakaoId}, "0", #{nickname})
+    </insert>
+
+</mapper>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunlightnote.domain.dailymeal.meal.DailyMealDao">
+
+    <!-- Result Map -->
+    <resultMap id="DailyMealResultMap" type="com.sunlightnote.domain.dailymeal.meal.DailyMealModel">
+        <id property="id" column="id"/>
+        <result property="dailyLogId" column="daily_log_id"/>
+        <result property="date" column="date"/>
+        <result property="mealType" column="meal_type"/>
+        <result property="imagePath" column="image_path"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 조회 -->
+    <!-- 식사 한건씩 조회 -->
+    <select id="selectById" resultMap="DailyMealResultMap">
+        SELECT * FROM dailymeal WHERE id = #{id}
+    </select>
+
+    <!-- 전체 식사 조회 -->
+    <select id="selectAll" resultMap="DailyMealResultMap">
+        SELECT * FROM dailymeal
+    </select>
+
+    <!-- 특정 날짜 식사 목록 전체 조회 -->
+    <select id="selectByDailyLogId" resultMap="DailyMealResultMap">
+        SELECT * FROM dailymeal 
+        WHERE daily_log_id = #{dailyLogId}
+        ORDER BY meal_type ASC
+    </select>
+
+    <!-- 특정 날짜에서 특정 식사(한 끼) 조회 -->
+    <select id="selectByDailyLogIdAndMealType" resultMap="DailyMealResultMap">
+        SELECT * FROM dailymeal 
+        WHERE daily_log_id = #{dailyLogId} AND meal_type = #{mealType}
+    </select>
+
+    <!-- 날짜 범위 조회 -->
+    <select id="findByUserIdAndDateRange" resultMap="DailyMealResultMap">
+        SELECT dm.* 
+        FROM dailymeal dm
+        INNER JOIN daily_log dl ON dm.daily_log_id = dl.id
+        WHERE dl.user_id = #{userId}
+        AND dm.date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY dm.date ASC, dm.meal_type ASC
+    </select>
+
+    <!-- 생성 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dailymeal (
+            daily_log_id, date, meal_type, image_path
+        )
+        VALUES (
+            #{dailyLogId}, #{date}, #{mealType}, #{imagePath}
+        )
+    </insert>
+
+    <!-- 수정 -->
+    <update id="update">
+        UPDATE dailymeal
+        SET 
+            daily_log_id = #{dailyLogId},
+            date = #{date},
+            meal_type = #{mealType},
+            image_path = #{imagePath}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 삭제 -->
+    <delete id="delete">
+        DELETE FROM dailymeal WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByDailyLogId">
+        DELETE FROM dailymeal WHERE daily_log_id = #{dailyLogId}
+    </delete>
+
+</mapper>

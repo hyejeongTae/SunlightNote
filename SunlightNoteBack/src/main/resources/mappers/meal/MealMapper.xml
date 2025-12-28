@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunlightnote.domain.meal.MealDao">
+
+    <!-- 조회 -->
+    <select id="selectById" resultType="com.sunlightnote.domain.meal.MealDto">
+        SELECT * FROM meal WHERE id = #{id}
+    </select>
+
+    <!-- 전체 조회 -->
+    <select id="selectAll" resultType="com.sunlightnote.domain.meal.MealDto">
+        SELECT * FROM meal
+    </select>
+
+    <!-- 이름으로 조회 -->
+    <select id="selectByName" resultType="com.sunlightnote.domain.meal.MealDto">
+        SELECT * FROM meal WHERE name = #{name}
+    </select>
+
+    <!-- 생성 -->
+    <insert id="insertMeal" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO meal (name, carbs, pro, fat)
+        VALUES (#{name}, #{carbs}, #{pro}, #{fat})
+    </insert>
+
+    <!-- 수정 -->
+    <update id="updateMeal">
+        UPDATE meal
+        SET name = #{name},
+            carbs = #{carbs},
+            pro = #{pro},
+            fat = #{fat}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 삭제 -->
+    <delete id="deleteMeal">
+        DELETE FROM meal WHERE id = #{id}
+    </delete>
+
+</mapper>

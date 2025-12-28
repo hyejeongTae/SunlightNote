@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunlightnote.domain.egg.EggDao">
+
+    <select id="selectMyEgg" parameterType="Long" resultType="EggModel"> SELECT * FROM `user_egg`
+        WHERE user_id = #{userId} ORDER BY obtained_at DESC LIMIT 1 </select>
+
+    <insert id="insertEgg" parameterType="EggModel"> INSERT INTO `user_egg` (user_id, egg_id, type,
+        required_login_days, hatched_character_id) VALUES (#{userId}, #{eggId}, #{type},
+        #{requiredLoginDays}, #{hatchedCharacterId}); </insert>
+
+    <update id="updateEggStatus" parameterType="EggModel"> UPDATE `user_egg` SET hatched_yn = 'Y'
+        WHERE user_id = #{userId} AND egg_id = #{eggId}; </update>
+
+    <select id="selectEggIdByType" parameterType="String" resultType="Long"> SELECT id FROM `egg`
+        WHERE type = #{type}; </select>
+
+</mapper>

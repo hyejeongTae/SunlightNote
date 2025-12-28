@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunlightnote.domain.usercharacter.UserCharacterDao">
+
+    <select id="selectMyCharacterUserIdByType" parameterType="map" resultType="long"> SELECT
+        character_id FROM `user_character` WHERE user_id = #{userId} AND character_type =
+        #{characterType} </select>
+
+    <select id="selectMyCharacterTypeByUserId" parameterType="long" resultType="string"> SELECT
+        character_type FROM `user_character` WHERE user_id = #{userId} </select>
+
+    <insert id="insertUserCharacter" parameterType="UserCharacterModel"> INSERT INTO
+        `user_character` (user_id, character_id, character_type) VALUES (#{userId}, #{characterId},
+        #{characterType}) </insert>
+
+    <insert id="insertFirstUserCharacter" parameterType="UserCharacterModel"> INSERT INTO
+        `user_character` (user_id, character_id, is_main, character_type) VALUES (#{userId},
+        #{characterId}, #{isMain}, #{characterType}) </insert>
+
+    <select id="getUserCharacterId" parameterType="Long" resultType="UserCharacterModel"> SELECT id,
+        user_id, character_id, is_main, acquired_date, character_type FROM `user_character` WHERE
+        user_id = #{userId} AND is_main = true ORDER BY acquired_date DESC LIMIT 1 </select>
+
+
+    <select id="selectAllUserCharacters" parameterType="Long" resultType="UserCharacterResponseDto">
+        SELECT uc.id AS id, uc.user_id AS userId, c.id AS characterId, c.type AS characterType,
+        c.name AS characterName, c.image_url AS characterImageUrl, c.mbti AS characterMbti,
+        c.favorites AS characterFavorites, c.hobby AS characterHobby, c.motto AS characterMotto,
+        uc.is_main AS isMain FROM `user_character` uc INNER JOIN `character` c ON uc.character_id =
+        c.id WHERE uc.user_id = #{userId} </select>
+
+    <select id="selectUserCharacter" parameterType="Map" resultType="UserCharacterResponseDto">
+        SELECT uc.id AS id, uc.user_id AS userId, c.id AS characterId, c.type AS characterType,
+        c.name AS characterName, c.image_url AS characterImageUrl, c.mbti AS characterMbti,
+        c.favorites AS characterFavorites, c.hobby AS characterHobby, c.motto AS characterMotto,
+        uc.is_main AS isMain FROM `user_character` uc INNER JOIN `character` c ON uc.character_id =
+        c.id WHERE c.id = #{characterId} AND uc.user_id = #{userId} </select>
+
+    <select id="selectMainCharacter" parameterType="Long" resultType="UserCharacterResponseDto">
+        SELECT uc.id AS id, uc.user_id AS userId, c.id AS characterId, c.type AS characterType,
+        c.name AS characterName, c.image_url AS characterImageUrl, c.mbti AS characterMbti,
+        c.favorites AS characterFavorites, c.hobby AS characterHobby, c.motto AS characterMotto,
+        uc.is_main AS isMain FROM `user_character` uc INNER JOIN `character` c ON uc.character_id =
+        c.id WHERE uc.user_id = #{userId} AND uc.is_main = true LIMIT 1 </select>
+
+    <update id="updateUnsetMainCharacter" parameterType="Map"> UPDATE `user_character` SET is_main =
+        false WHERE user_id = #{userId} AND character_id = #{characterId} AND is_main = true </update>
+
+    <update id="updateSetMainCharacter" parameterType="Map"> UPDATE `user_character` SET is_main =
+        true WHERE user_id = #{userId} AND character_id = #{characterId} AND is_main = false </update>
+
+</mapper>

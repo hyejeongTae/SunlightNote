@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunlightnote.domain.dailylog.DailyLogDao">
+
+    <!-- findById -->
+    <select id="findById" resultType="com.sunlightnote.domain.dailylog.DailyLogModel">
+        SELECT * FROM daily_log WHERE id = #{id}
+    </select>
+    
+    <!-- findByUserIdAndDate -->
+    <select id="findByUserIdAndDate" resultType="com.sunlightnote.domain.dailylog.DailyLogModel">
+        SELECT * FROM daily_log 
+        WHERE user_id = #{userId} AND date = #{date}
+    </select>
+    
+    <!-- insert -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO daily_log (
+            user_id, date, emotion, sleep_minutes, water_intake_cup, 
+            total_walk_minutes, comment, comment_short, daily_analysis, daily_summary,
+            weather_main, weather_icon, weather_temp
+        )
+        VALUES (
+            #{userId}, #{date}, #{emotion}, #{sleepMinutes}, #{waterIntakeCup}, 
+            #{totalWalkMinutes}, #{comment}, #{commentShort}, #{dailyAnalysis}, #{dailySummary},
+            #{weatherMain}, #{weatherIcon}, #{weatherTemp}
+        )
+    </insert>
+    
+    
+    <!-- update -->
+    <update id="update">
+        UPDATE daily_log 
+        SET 
+            date = #{date}, 
+            emotion = #{emotion}, 
+            sleep_minutes = #{sleepMinutes}, 
+            water_intake_cup = #{waterIntakeCup}, 
+            total_walk_minutes = #{totalWalkMinutes},
+            comment = #{comment}, 
+            comment_short = #{commentShort}, 
+            daily_analysis = #{dailyAnalysis},
+            daily_summary = #{dailySummary},
+            weather_main = #{weatherMain},
+            weather_icon = #{weatherIcon},
+            weather_temp = #{weatherTemp}
+        WHERE id = #{id}
+    </update>
+    
+    <!-- delete -->
+    <delete id="delete">
+        DELETE FROM daily_log WHERE id = #{id}
+    </delete>
+    
+    <!-- findByUserIdAndDateRange (WeeklySummary/MonthlySummary용) -->
+    <select id="findByUserIdAndDateRange" resultType="com.sunlightnote.domain.dailylog.DailyLogModel">
+        SELECT * FROM daily_log 
+        WHERE user_id = #{userId} 
+        AND date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY date ASC
+    </select>
+    
+    <!-- findTop7ByUserIdAndDailyAnalysisFalse (WeeklySummary용) -->
+    <select id="findTop7ByUserIdAndDailyAnalysisFalse" resultType="com.sunlightnote.domain.dailylog.DailyLogModel">
+        SELECT * FROM daily_log 
+        WHERE user_id = #{userId}
+        AND (daily_analysis = false OR daily_analysis IS NULL)
+        ORDER BY date DESC
+        LIMIT 7
+    </select>
+    
+    <!-- updateDailyAnalysisStatus -->
+    <update id="updateDailyAnalysisStatus">
+        UPDATE daily_log 
+        SET daily_analysis = #{status}
+        WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- countByUserId -->
+    <select id="countByUserId" parameterType="Long" resultType="int">
+        SELECT COUNT(*) FROM daily_log WHERE user_id = #{userId}
+    </select>
+
+    <!-- findByUserId -->
+    <select id="findByUserId" resultType="com.sunlightnote.domain.dailylog.DailyLogModel">
+        SELECT * FROM daily_log
+        WHERE user_id = #{userId}
+        ORDER BY date DESC
+        LIMIT 1
+    </select>
+</mapper>
